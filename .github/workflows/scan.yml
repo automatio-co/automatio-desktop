@@ -1,0 +1,39 @@
+# Has Windows' own scanner, with today's definitions, look at a release's files:
+#   gh workflow run scan.yml -f version=1.0.0
+name: scan
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  defender:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release download "v$env:VERSION" -R $env:GITHUB_REPOSITORY -p '*windows*' -D files
+          Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -PUAProtection Enabled -CloudBlockLevel High -ErrorAction Continue
+          Set-Service WinDefend -StartupType Automatic -ErrorAction Continue
+          Start-Service WinDefend -ErrorAction Continue
+          Set-MpPreference -DisableRealtimeMonitoring $false -ErrorAction Continue
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $mp -SignatureUpdate
+          Get-MpComputerStatus | Format-List AMServiceEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion, AMEngineVersion
+          & $mp -ValidateMapsConnection
+          foreach ($f in Get-ChildItem files) {
+            "== $($f.Name)"
+            & $mp -Scan -ScanType 3 -File $f.FullName -DisableRemediation
+            "exit $LASTEXITCODE"
+          }
+          Get-MpThreatDetection | Format-List
+          exit 0
