@@ -14,6 +14,7 @@ env:
 jobs:
   windows:
     runs-on: windows-2025
+    timeout-minutes: 25
     defaults:
       run:
         shell: pwsh
@@ -30,6 +31,11 @@ jobs:
           winget validate --manifest $m --disable-interactivity
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           winget settings --enable LocalManifestFiles
+          # A file of a local manifest counts as from the internet, and Windows asks
+          # before it starts one without a publisher's signature. winget-pkgs' own
+          # SandboxTest.ps1 switches that question off the same way.
+          New-Item -Force HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations | Out-Null
+          Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations ModRiskFileTypes '.exe;.msi'
           winget install --manifest $m --accept-package-agreements --accept-source-agreements --disable-interactivity --silent
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $exe = "$env:LOCALAPPDATA\Automatio\automatio-desktop.exe"
