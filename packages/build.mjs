@@ -1,6 +1,7 @@
 // Writes the packages of one published release for the package managers:
 //   node packages/build.mjs 1.0.0     into out/{winget,scoop,chocolatey,aur}
 // The checksums are the ones of the release's own SHA256SUMS.txt.
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const version = process.argv[2];
@@ -102,6 +103,11 @@ const script = "out/chocolatey/tools/chocolateyInstall.ps1";
 writeFileSync(script, readFileSync(script, "utf8").replace("{URL}", msi.url).replace("{SHA256}", msi.sha));
 
 // Arch Linux
+const text = await fetch(`https://raw.githubusercontent.com/automatio-co/automatio-desktop/v${version}/LICENSE.txt`);
+if (!text.ok) {
+  throw new Error(`No LICENSE.txt at v${version}: ${text.status}`);
+}
+const licenceSha = createHash("sha256").update(Buffer.from(await text.arrayBuffer())).digest("hex");
 const [debX, debArm] = [file("linux-x64.deb"), file("linux-arm64.deb")];
 mkdirSync("out/aur", { recursive: true });
 writeFileSync("out/aur/PKGBUILD", `# Maintainer: Automatio <support@automatio.ai>
@@ -119,7 +125,7 @@ options=('!strip')
 source=("LICENSE-$pkgver.txt::https://raw.githubusercontent.com/automatio-co/automatio-desktop/v$pkgver/LICENSE.txt")
 source_x86_64=("${debX.url.replaceAll(version, "$pkgver")}")
 source_aarch64=("${debArm.url.replaceAll(version, "$pkgver")}")
-sha256sums=('SKIP')
+sha256sums=('${licenceSha}')
 sha256sums_x86_64=('${debX.sha}')
 sha256sums_aarch64=('${debArm.sha}')
 
