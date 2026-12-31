@@ -1,0 +1,84 @@
+# Tries the packages of a published release on real machines, by hand:
+#   gh workflow run packages.yml -f version=1.0.0
+name: packages
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+env:
+  VERSION: ${{ inputs.version }}
+jobs:
+  windows:
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - run: node packages/build.mjs $env:VERSION
+      - name: winget
+        run: |
+          $m = "out/winget/manifests/a/Automatio/Desktop/$env:VERSION"
+          winget --version
+          winget validate --manifest $m --disable-interactivity
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          winget settings --enable LocalManifestFiles
+          winget install --manifest $m --accept-package-agreements --accept-source-agreements --disable-interactivity --silent
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = "$env:LOCALAPPDATA\Automatio\automatio-desktop.exe"
+          if (-not (Test-Path $exe)) { throw 'not installed' }
+          Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -eq Automatio | Format-List PSChildName, DisplayName, Publisher, DisplayVersion
+          winget uninstall --manifest $m --silent --disable-interactivity
+          Start-Sleep 5
+          if (Test-Path $exe) { throw 'still there' }
+      - name: Chocolatey
+        run: |
+          Set-Location out/chocolatey
+          choco pack --version $env:VERSION
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          choco install automatio-desktop --version $env:VERSION --source $PWD.Path --yes --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = "$env:ProgramFiles\Automatio\automatio-desktop.exe"
+          if (-not (Test-Path $exe)) { throw 'not installed' }
+          choco uninstall automatio-desktop --yes
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Test-Path $exe) { throw 'still there' }
+      - name: Scoop
+        run: |
+          Invoke-RestMethod get.scoop.sh -OutFile scoop.ps1
+          ./scoop.ps1 -RunAsAdmin
+          $env:PATH += ";$env:USERPROFILE\scoop\shims"
+          scoop install out/scoop/automatio-desktop.json
+          $exe = "$env:USERPROFILE\scoop\apps\automatio-desktop\current\automatio-desktop.exe"
+          if (-not (Test-Path $exe)) { throw 'not installed' }
+          $p = Start-Process $exe -PassThru; Start-Sleep 8
+          if ($p.HasExited) { throw 'it ended at its start' }
+          Stop-Process -Id $p.Id -Force; Start-Sleep 2
+          scoop uninstall automatio-desktop
+          if (Test-Path $exe) { throw 'still there' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: packages
+          path: out/
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - run: pacman -Syu --noconfirm nodejs git namcap
+      - uses: actions/checkout@v4
+      - run: |
+          node packages/build.mjs "$VERSION"
+          useradd -m builder
+          chown -R builder out/aur
+          cd out/aur
+          pacman -S --noconfirm --asdeps webkit2gtk-4.1 gtk3 libayatana-appindicator
+          runuser -u builder -- bash -c 'makepkg --noconfirm && makepkg --printsrcinfo > .SRCINFO'
+          namcap PKGBUILD ./*.pkg.tar.zst
+          pacman -U --noconfirm ./*.pkg.tar.zst
+          ! ldd /usr/bin/automatio-desktop | grep 'not found'
+          cat .SRCINFO

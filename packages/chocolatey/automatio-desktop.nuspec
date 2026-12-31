@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>automatio-desktop</id>
+    <version>0.0.0</version>
+    <title>Automatio</title>
+    <authors>Automatio OÜ</authors>
+    <owners>automatio</owners>
+    <projectUrl>https://automatio.ai</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/automatio-co/automatio-desktop@main/packages/icon.png</iconUrl>
+    <licenseUrl>https://github.com/automatio-co/automatio-desktop/blob/main/LICENSE.txt</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <packageSourceUrl>https://github.com/automatio-co/automatio-desktop/tree/main/packages/chocolatey</packageSourceUrl>
+    <docsUrl>https://automatio.ai/docs</docsUrl>
+    <copyright>Automatio OÜ</copyright>
+    <tags>automatio-desktop automatio ai agent assistant research coding</tags>
+    <summary>AI agent for automation, coding and research, in one chat. Needs an Automatio account.</summary>
+    <description><![CDATA[
+[Automatio](https://automatio.ai) is one AI agent for automation, coding and research, in one chat. You describe a job in plain words. The agent opens a real browser, does research, writes and runs code, and brings back the finished result.
+
+This is its desktop app. It shows our own web service, automatio.ai, in a window of its own, and adds a tray icon, a shortcut that opens a new chat from any program, notices when a task is finished or needs an answer, and `automatio://` links.
+
+### Good to know
+
+* You need an internet connection and an Automatio account. An account is free to start with 1,000 credits, no card. Paid plans start at $18 a month. [Prices](https://automatio.ai/pricing)
+* Automatio uses generative AI, which can make mistakes: check important results.
+* The package installs the MSI for every user of the computer.
+* The files are not signed by a publisher yet. The package checks the checksum of the file it downloads.
+* The app is closed source. [Licence](https://github.com/automatio-co/automatio-desktop/blob/main/LICENSE.txt), [privacy policy](https://automatio.ai/privacy)
+* The command line tool is another package: `automatio`.
+]]></description>
+    <releaseNotes>https://github.com/automatio-co/automatio-desktop/releases</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
