@@ -1,0 +1,31 @@
+AUTOMATIO DESKTOP APP LICENCE
+
+Copyright (c) Automatio OÜ, a company registered in Estonia. All rights reserved.
+
+1. What this covers. This licence covers the Automatio desktop app, the program
+you install ("the app"). The service it opens, automatio.ai, has its own terms:
+https://automatio.ai/terms-of-service
+
+2. What you may do. You may install and use the app on any number of your
+computers, free of charge. You may give unchanged copies of the installation
+files to others, and you may offer them in a catalogue, repository or download
+site, free of charge, as long as they are not changed, nothing is added to them,
+and it is clear that they come from Automatio OÜ.
+
+3. What you may not do. You may not change the app and pass it on, sell it, or
+use its name or icon for something else. You may not take it apart to learn how
+it works, except where the law gives you that right.
+
+4. Parts made by others. The app contains open-source software, which stays under
+its own licences. You find them in the app: App settings, Licences.
+
+5. No guarantee. The app is provided as it is. As far as the law allows, Automatio
+OÜ gives no guarantee of any kind for it and is not liable for damage that comes
+from using it. Rights that the law gives you as a consumer stay as they are.
+
+6. End. Removing the app ends this licence. It also ends when you break it.
+
+7. Law. The law of Estonia applies. If you are a consumer, the protection of the
+law of the country you live in stays.
+
+Contact: support@automatio.ai

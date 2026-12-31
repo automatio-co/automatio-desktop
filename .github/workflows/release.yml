@@ -1,0 +1,20 @@
+# Makes a DRAFT release from the files the build puts on the branch "staging",
+# then removes the branch. A person looks at the draft and publishes it.
+name: release
+on:
+  push:
+    branches: [staging]
+permissions:
+  contents: write
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          (cd files && sha256sum --check SHA256SUMS.txt)
+          gh release create "v$version" --draft --target main --title "Automatio $version" --notes-file NOTES.md files/*
+          git push origin --delete staging
