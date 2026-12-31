@@ -42,9 +42,14 @@ jobs:
           if (-not (Test-Path $exe)) { throw 'not installed' }
           Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -eq Automatio | Format-List PSChildName, DisplayName, Publisher, DisplayVersion
           winget uninstall --manifest $m --silent --accept-source-agreements --disable-interactivity
-          Start-Sleep 5
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # The uninstaller goes on in a copy of itself after winget has its answer.
+          foreach ($i in 1..60) { if (-not (Test-Path $exe)) { break }; Start-Sleep 1 }
+          "gone after about $i s"
+          Get-Process | Where-Object Path -like "$env:TEMP*" | Format-List Name, Path, MainWindowTitle
           if (Test-Path $exe) { throw 'still there' }
       - name: Chocolatey
+        if: always()
         run: |
           Set-Location out/chocolatey
           choco pack --version $env:VERSION
@@ -57,6 +62,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (Test-Path $exe) { throw 'still there' }
       - name: Scoop
+        if: always()
         run: |
           Invoke-RestMethod get.scoop.sh -OutFile scoop.ps1
           ./scoop.ps1 -RunAsAdmin
