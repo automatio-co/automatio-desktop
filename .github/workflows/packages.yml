@@ -22,6 +22,9 @@ jobs:
       - run: node packages/build.mjs $env:VERSION
       - name: winget
         run: |
+          # The machine's own is older than the manifests winget-pkgs asks for.
+          Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
+          Repair-WinGetPackageManager -Latest -Force
           $m = "out/winget/manifests/a/Automatio/Desktop/$env:VERSION"
           winget --version
           winget validate --manifest $m --disable-interactivity

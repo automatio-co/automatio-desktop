@@ -28,7 +28,7 @@ mkdirSync(winget, { recursive: true });
 const manifest = (name, schema, lines) =>
   writeFileSync(
     `${winget}/${name}.yaml`,
-    `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${schema}.1.10.0.schema.json\n\nPackageIdentifier: ${id}\nPackageVersion: ${version}\n${lines.trim()}\nManifestType: ${schema}\nManifestVersion: 1.10.0\n`
+    `# yaml-language-server: $schema=https://aka.ms/winget-manifest.${schema}.1.28.0.schema.json\n\nPackageIdentifier: ${id}\nPackageVersion: ${version}\n${lines.trim()}\nManifestType: ${schema}\nManifestVersion: 1.28.0\n`
   );
 manifest(id, "version", "DefaultLocale: en-US");
 const [x64, arm64] = [file("windows-x64-setup.exe"), file("windows-arm64-setup.exe")];
