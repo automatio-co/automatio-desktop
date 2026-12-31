@@ -12,7 +12,13 @@ permissions:
 env:
   VERSION: ${{ inputs.version }}
 jobs:
+  # A machine each: the MSI goes where it finds an earlier Automatio.
   windows:
+    name: ${{ matrix.manager }}
+    strategy:
+      fail-fast: false
+      matrix:
+        manager: [winget, chocolatey, scoop]
     runs-on: windows-2025
     timeout-minutes: 25
     defaults:
@@ -22,6 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: node packages/build.mjs $env:VERSION
       - name: winget
+        if: matrix.manager == 'winget'
         run: |
           # The machine's own is older than the manifests winget-pkgs asks for.
           Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
@@ -43,13 +50,17 @@ jobs:
           Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -eq Automatio | Format-List PSChildName, DisplayName, Publisher, DisplayVersion
           winget uninstall --manifest $m --silent --accept-source-agreements --disable-interactivity
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          # The uninstaller goes on in a copy of itself after winget has its answer.
-          foreach ($i in 1..60) { if (-not (Test-Path $exe)) { break }; Start-Sleep 1 }
-          "gone after about $i s"
-          Get-Process | Where-Object Path -like "$env:TEMP*" | Format-List Name, Path, MainWindowTitle
+          # Up to 1.0.0 the installer named no silent way to remove the app, so winget
+          # opens the uninstaller's window: start it the silent way for the rest.
+          foreach ($i in 1..20) { if (-not (Test-Path $exe)) { break }; Start-Sleep 1 }
+          if (Test-Path $exe) {
+            '::warning::winget opened the window of the uninstaller'
+            Get-Process Un* | Stop-Process -Force
+            Start-Process "$env:LOCALAPPDATA\Automatio\uninstall.exe" /S -Wait; Start-Sleep 10
+          }
           if (Test-Path $exe) { throw 'still there' }
       - name: Chocolatey
-        if: always()
+        if: matrix.manager == 'chocolatey'
         run: |
           Set-Location out/chocolatey
           choco pack --version $env:VERSION
@@ -62,12 +73,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (Test-Path $exe) { throw 'still there' }
       - name: Scoop
-        if: always()
+        if: matrix.manager == 'scoop'
         run: |
           Invoke-RestMethod get.scoop.sh -OutFile scoop.ps1
           ./scoop.ps1 -RunAsAdmin
           $env:PATH += ";$env:USERPROFILE\scoop\shims"
-          scoop install out/scoop/automatio-desktop.json
+          scoop install (Resolve-Path out/scoop/automatio-desktop.json).Path
           $exe = "$env:USERPROFILE\scoop\apps\automatio-desktop\current\automatio-desktop.exe"
           if (-not (Test-Path $exe)) { throw 'not installed' }
           $p = Start-Process $exe -PassThru; Start-Sleep 8
@@ -78,7 +89,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: packages
+          name: packages-${{ matrix.manager }}
           path: out/
   arch:
     runs-on: ubuntu-latest
