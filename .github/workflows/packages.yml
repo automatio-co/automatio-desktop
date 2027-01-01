@@ -113,6 +113,8 @@ jobs:
           brew livecheck --cask automatio-co/tap/automatio-desktop
           brew install --cask automatio-co/tap/automatio-desktop
           spctl --assess --type execute --verbose=2 /Applications/Automatio.app
+          # macOS asks a person once, as for every app from the internet. Nobody is here.
+          xattr -dr com.apple.quarantine /Applications/Automatio.app
           open /Applications/Automatio.app; sleep 20
           pgrep -fl /Applications/Automatio.app/Contents/MacOS/
           find ~/Library -iname '*automatio*' -maxdepth 3 -not -path '*/Homebrew/*' 2>/dev/null || true

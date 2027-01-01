@@ -109,8 +109,7 @@ writeFileSync("out/homebrew/automatio-desktop.rb", `cask "automatio-desktop" do
   version "${version}"
   sha256 "${dmg.sha}"
 
-  url "${dmg.url.replaceAll(version, "#{version}")}",
-      verified: "github.com/automatio-co/automatio-desktop/"
+  url "${dmg.url.replaceAll(version, "#{version}")}"
   name "Automatio"
   desc "AI agent for automation, coding and research"
   homepage "${site}/"
