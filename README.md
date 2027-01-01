@@ -12,7 +12,7 @@ This is its desktop app. It shows our own web service, automatio.ai, in a window
 |---|---|
 | Windows 10 and 11 | `windows-x64-setup.exe`; on an ARM computer `windows-arm64-setup.exe`. For administrators: `.msi`. Without installing: `portable.zip` |
 | Linux | `.AppImage`, `.deb` (Ubuntu 22.04, Debian 12 and newer) or `.rpm` (Fedora); x64 and arm64 |
-| macOS 11 and newer, **preview** | `macos-universal.dmg`, for Apple silicon and Intel. Read the note below first |
+| macOS 11 and newer | `macos-universal.dmg`, for Apple silicon and Intel |
 
 ## Windows warns on the first start
 
@@ -31,7 +31,7 @@ If you would rather wait for a signed version, use Automatio in your browser at 
 Windows, in PowerShell, in the folder with the file:
 
 ```powershell
-Get-FileHash .\Automatio-1.0.0-windows-x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Automatio-1.0.1-windows-x64-setup.exe -Algorithm SHA256
 ```
 
 Linux, with `SHA256SUMS.txt` in the same folder:
@@ -43,14 +43,14 @@ sha256sum --check --ignore-missing SHA256SUMS.txt
 macOS:
 
 ```bash
-shasum -a 256 Automatio-1.0.0-macos-universal.dmg
+shasum -a 256 Automatio-1.0.1-macos-universal.dmg
 ```
 
 A different checksum means a different file: delete it and write to us.
 
-## macOS is a preview
+## The first start on a Mac
 
-The macOS app is not signed with an Apple Developer ID and not checked by Apple yet. A current macOS refuses to open it at first; it can be allowed in System Settings, Privacy & Security. We suggest that you use Automatio in your browser on a Mac until the signed version is here.
+Open the `.dmg` and drag Automatio to Applications. The app is signed with our Apple Developer ID and checked by Apple. macOS asks once whether you want to open it, as it does for every app from the internet. Version 1.0.0 was not signed yet.
 
 ## Good to know
 
