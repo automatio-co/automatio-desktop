@@ -8,7 +8,8 @@ on:
         required: true
         type: string
 permissions:
-  contents: read
+  # Only who may write sees a draft. Nothing here writes.
+  contents: write
 jobs:
   defender:
     runs-on: windows-2025
