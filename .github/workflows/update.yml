@@ -329,7 +329,11 @@ jobs:
           Picture '1-question'
           if (-not $button) { Get-Content served.log, served-errors.log, app.log; throw 'No question after two minutes.' }
           "the question came after $i seconds: " + (($ask.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' | ')
-          $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          # A click of the mouse, as a person's: the button knows no other way.
+          Add-Type -Namespace W -Name Mouse -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, UIntPtr e);'
+          $at = $button.Current.BoundingRectangle; "Install is at $at"
+          [void][W.Mouse]::SetCursorPos($at.X + $at.Width / 2, $at.Y + $at.Height / 2); Start-Sleep 1
+          [W.Mouse]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [W.Mouse]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
           foreach ($i in 1..90) {
             if ($i -eq 3) { Picture '2-installing' }
             if ((Entry).DisplayVersion -ne $env:FROM -and (Copies).Count -and (Copies).Id -ne $old) { break }
