@@ -1,0 +1,31 @@
+# What a person gets from winget and Chocolatey themselves, by hand:
+#   gh workflow run stores.yml
+name: stores
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: winget
+        run: |
+          Install-Module Microsoft.WinGet.Client -Force -Scope CurrentUser
+          Repair-WinGetPackageManager -Latest -Force
+          winget source update
+          winget show --id Automatio.Desktop --exact --source winget --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          winget show --id Automatio.Desktop --exact --source winget --versions --disable-interactivity
+          winget search automatio --source winget --disable-interactivity
+          winget install --id Automatio.Desktop --exact --source winget --accept-package-agreements --accept-source-agreements --disable-interactivity --silent
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          (Get-Item "$env:LOCALAPPDATA\Automatio\automatio-desktop.exe").VersionInfo.ProductVersion
+      - name: Chocolatey
+        if: always()
+        run: |
+          choco search automatio --all-versions
+          choco info automatio-desktop
