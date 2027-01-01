@@ -1,4 +1,4 @@
-# What a person gets from winget and Chocolatey themselves, by hand:
+# What a person gets from winget, Chocolatey and our Homebrew tap themselves, by hand:
 #   gh workflow run stores.yml
 name: stores
 on: workflow_dispatch
@@ -29,3 +29,12 @@ jobs:
         run: |
           choco search automatio --all-versions
           choco info automatio-desktop
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - run: |
+          brew update --quiet
+          brew install --cask automatio-co/tap/automatio-desktop
+          brew list --cask --versions
+          spctl --assess --type execute --verbose=2 /Applications/Automatio.app

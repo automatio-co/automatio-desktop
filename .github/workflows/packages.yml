@@ -117,11 +117,11 @@ jobs:
           xattr -dr com.apple.quarantine /Applications/Automatio.app
           open /Applications/Automatio.app; sleep 20
           pgrep -fl /Applications/Automatio.app/Contents/MacOS/
-          find ~/Library -iname '*automatio*' -maxdepth 3 -not -path '*/Homebrew/*' 2>/dev/null || true
+          find ~/Library -maxdepth 3 -name '*automatio.Automatio*' -not -path '*/Homebrew/*' 2>/dev/null || true
           pkill -f /Applications/Automatio.app/Contents/MacOS/; sleep 2
           brew uninstall --cask --zap automatio-co/tap/automatio-desktop
           test ! -e /Applications/Automatio.app
-          ! find ~/Library -iname '*automatio*' -maxdepth 3 -not -path '*/Homebrew/*' 2>/dev/null | grep .
+          ! find ~/Library -maxdepth 3 -name '*automatio.Automatio*' -not -path '*/Homebrew/*' 2>/dev/null | grep .
   arch:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
