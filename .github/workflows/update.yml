@@ -257,6 +257,8 @@ jobs:
 
       - name: This machine answers for github.com
         shell: bash
+        env:
+          MSYS_NO_PATHCONV: 1 # or "/CN=github.com" becomes a folder of Git
         run: |
           printf '[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=no\n[dn]\nCN=update test\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > ca.cnf
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -config ca.cnf -keyout ca.key -out ca.crt 2>/dev/null
@@ -349,11 +351,11 @@ jobs:
           if ($now.Count -ne 1 -or $now.Id -eq $old -or -not $now.MainWindowTitle) { $wrong += 'the app did not start again' }
           foreach ($file in Get-ChildItem $folder -Recurse -File) {
             $rest = $file.FullName.Substring($folder.Length + 1); $twin = Join-Path inside $rest
-            # Each setup writes the uninstaller itself; it is in no list of files.
+            # The setup writes the uninstaller itself, so that one is shown only.
             if (-not (Test-Path $twin)) { "$rest  not in the setup as a file"; if ($rest -ne 'uninstall.exe') { $wrong += $rest }; continue }
             $a = (Get-FileHash $file.FullName).Hash; $b = (Get-FileHash $twin).Hash
             "$rest  $a  $(if ($a -eq $b) { 'as in the 1.0.1 setup' } else { 'DIFFERENT' })".Replace('1.0.1', $env:TO)
-            if ($a -ne $b) { $wrong += $rest }
+            if ($a -ne $b -and $rest -ne 'uninstall.exe') { $wrong += $rest }
           }
           if ((Get-FileHash $exe).Hash -eq $before) { $wrong += 'the program is still the old one' }
           if ($wrong) { throw "Wrong: $($wrong -join ', ')" }
