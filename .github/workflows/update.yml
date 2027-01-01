@@ -304,6 +304,13 @@ jobs:
           function Entry { Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -eq 'Automatio' }
           function Copies { @(Get-Process automatio-desktop -ErrorAction SilentlyContinue) }
 
+          # GitHub's ARM machine asks its own first question ("Choose privacy settings")
+          # over every window, and leaves the Start menu open behind it.
+          if (Get-Process WWAHost -ErrorAction SilentlyContinue) {
+            $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE'; New-Item -Force $k | Out-Null
+            Set-ItemProperty $k DisablePrivacyExperience 1 -Type DWord; Stop-Process -Name WWAHost -Force; Start-Sleep 8
+            [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 1
+          }
           Start-Process python -ArgumentList 'serve.py' -RedirectStandardOutput served.log -RedirectStandardError served-errors.log -WindowStyle Hidden
           Start-Sleep 5
           curl.exe -sSf --ssl-no-revoke https://github.com/automatio-co/automatio-desktop/releases/latest/download/latest.json -o answer.json
