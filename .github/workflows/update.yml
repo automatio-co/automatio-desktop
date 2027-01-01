@@ -112,9 +112,13 @@ jobs:
           sudo apt-get install -yq ./old/*.deb >/dev/null; dpkg-query -W automatio
           sudo apt-get install -yq --reinstall ./new/*.deb >/dev/null; dpkg-query -W automatio
           [ -z "$TO" ] || [ "$(dpkg-query -Wf '${Version}' automatio)" = "$TO" ]
-          nohup automatio-desktop > deb.log 2>&1 & sleep 15
+          nohup automatio-desktop > deb.log 2>&1 &
+          for i in $(seq 40); do id=$(xdotool search --onlyvisible --name '^Automatio$' | tail -1 || true); [ -n "$id" ] && break; sleep 1; done
+          echo "a window after $i seconds: $id"; sleep 5
           import -window root pictures/4-deb.png
-          pgrep -a automatio-deskto
+          ps -eo pid,stat,args | grep -i '[a]utomatio\|[W]ebKit' | cut -c1-140
+          cat deb.log
+          [ -n "$id" ]
 
       - if: always()
         uses: actions/upload-artifact@v4
