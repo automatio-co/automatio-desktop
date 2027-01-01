@@ -1,5 +1,5 @@
 // Writes the packages of one published release for the package managers:
-//   node packages/build.mjs 1.0.0     into out/{winget,scoop,chocolatey,aur}
+//   node packages/build.mjs 1.0.0     into out/{winget,scoop,chocolatey,homebrew,aur}
 // The checksums are the ones of the release's own SHA256SUMS.txt.
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -101,6 +101,41 @@ cpSync("packages/chocolatey", "out/chocolatey", { recursive: true });
 const msi = file("windows-x64.msi");
 const script = "out/chocolatey/tools/chocolateyInstall.ps1";
 writeFileSync(script, readFileSync(script, "utf8").replace("{URL}", msi.url).replace("{SHA256}", msi.sha));
+
+// Homebrew, for our own tap (automatio-co/homebrew-tap, Casks/)
+mkdirSync("out/homebrew", { recursive: true });
+const dmg = file("macos-universal.dmg");
+writeFileSync("out/homebrew/automatio-desktop.rb", `cask "automatio-desktop" do
+  version "${version}"
+  sha256 "${dmg.sha}"
+
+  url "${dmg.url.replaceAll(version, "#{version}")}",
+      verified: "github.com/automatio-co/automatio-desktop/"
+  name "Automatio"
+  desc "AI agent for automation, coding and research"
+  homepage "${site}/"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  auto_updates true
+  depends_on macos: :big_sur
+
+  app "Automatio.app"
+
+  zap trash: [
+    "~/Library/Application Support/ai.automatio.Automatio",
+    "~/Library/Caches/ai.automatio.Automatio",
+    "~/Library/LaunchAgents/Automatio.plist",
+    "~/Library/Logs/ai.automatio.Automatio",
+    "~/Library/Preferences/ai.automatio.Automatio.plist",
+    "~/Library/Saved Application State/ai.automatio.Automatio.savedState",
+    "~/Library/WebKit/ai.automatio.Automatio",
+  ]
+end
+`);
 
 // Arch Linux
 const text = await fetch(`https://raw.githubusercontent.com/automatio-co/automatio-desktop/v${version}/LICENSE.txt`);

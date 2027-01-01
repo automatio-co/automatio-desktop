@@ -91,6 +91,34 @@ jobs:
         with:
           name: packages-${{ matrix.manager }}
           path: out/
+  homebrew:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ENV_HINTS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node packages/build.mjs "$VERSION"
+          brew update --quiet
+          brew tap-new --no-git automatio-co/tap
+          tap=$(brew --repository automatio-co/tap)
+          mkdir -p "$tap/Casks" && cp out/homebrew/automatio-desktop.rb "$tap/Casks/"
+          brew trust automatio-co/tap || true
+          cat "$tap/Casks/automatio-desktop.rb"
+          brew style --cask automatio-co/tap/automatio-desktop
+          brew audit --cask --online automatio-co/tap/automatio-desktop
+          brew livecheck --cask automatio-co/tap/automatio-desktop
+          brew install --cask automatio-co/tap/automatio-desktop
+          spctl --assess --type execute --verbose=2 /Applications/Automatio.app
+          open /Applications/Automatio.app; sleep 20
+          pgrep -fl /Applications/Automatio.app/Contents/MacOS/
+          find ~/Library -iname '*automatio*' -maxdepth 3 -not -path '*/Homebrew/*' 2>/dev/null || true
+          pkill -f /Applications/Automatio.app/Contents/MacOS/; sleep 2
+          brew uninstall --cask --zap automatio-co/tap/automatio-desktop
+          test ! -e /Applications/Automatio.app
+          ! find ~/Library -iname '*automatio*' -maxdepth 3 -not -path '*/Homebrew/*' 2>/dev/null | grep .
   arch:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
