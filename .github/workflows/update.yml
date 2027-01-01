@@ -112,9 +112,9 @@ jobs:
           sudo apt-get install -yq ./old/*.deb >/dev/null; dpkg-query -W automatio
           sudo apt-get install -yq --reinstall ./new/*.deb >/dev/null; dpkg-query -W automatio
           [ -z "$TO" ] || [ "$(dpkg-query -Wf '${Version}' automatio)" = "$TO" ]
-          nohup automatio > deb.log 2>&1 & sleep 15
+          nohup automatio-desktop > deb.log 2>&1 & sleep 15
           import -window root pictures/4-deb.png
-          pgrep -a automatio
+          pgrep -a automatio-deskto
 
       - if: always()
         uses: actions/upload-artifact@v4
