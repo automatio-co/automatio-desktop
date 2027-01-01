@@ -108,7 +108,7 @@ jobs:
 
       - name: The .deb goes over the old one
         run: |
-          pkill -f Automatio.AppImage || true; sleep 2
+          pkill -f automatio-desktop || true; sleep 3; ! pgrep -a automatio
           sudo apt-get install -yq ./old/*.deb >/dev/null; dpkg-query -W automatio
           sudo apt-get install -yq --reinstall ./new/*.deb >/dev/null; dpkg-query -W automatio
           [ -z "$TO" ] || [ "$(dpkg-query -Wf '${Version}' automatio)" = "$TO" ]
