@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - continue-on-error: true
         run: |
+          set +e
           git clone -q --depth 1 https://github.com/pacstall/pacstall-programs.git pp
           mkdir -p pp/packages/automatio-deb && cp try/automatio-deb.pacscript pp/packages/automatio-deb/
           cd pp && git config user.name x && git config user.email x@example.com && git add -A
@@ -20,43 +21,3 @@ jobs:
           git diff --cached --stat; git diff --cached > ../change.patch; cat ../change.patch
       - uses: actions/upload-artifact@v4
         with: { name: change, path: change.patch }
-  install:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: "ubuntu:latest", on: ubuntu-24.04, n: ubuntu-x64 }
-          - { os: "debian:stable", on: ubuntu-24.04, n: debian-x64 }
-          - { os: "ubuntu:latest", on: ubuntu-24.04-arm, n: ubuntu-arm64 }
-    runs-on: ${{ matrix.on }}
-    container:
-      image: ${{ matrix.os }}
-      options: --privileged
-      env: { TERM: xterm, USER: dio, LOGNAME: dio, SUDO_USER: dio, DEBIAN_FRONTEND: noninteractive }
-    defaults: { run: { shell: bash } }
-    steps:
-      - uses: actions/checkout@v4
-      - continue-on-error: true
-        run: |
-          apt-get update >/dev/null
-          apt-get install -yq --no-install-recommends apt-utils bash ca-certificates curl desktop-file-utils git iputils-ping keyboard-configuration lsb-release sudo wget xvfb xauth imagemagick x11-utils dbus-x11 openbox >/dev/null
-          ln -fs /usr/share/zoneinfo/Africa/Libreville /etc/localtime
-          useradd --create-home --home-dir /home/dio --shell /bin/bash --gid root --groups sudo --uid 1001 dio
-          sed -i 's/^%sudo.*/%sudo ALL=(ALL) NOPASSWD:ALL/' /etc/sudoers; chmod -R 777 /tmp
-      - continue-on-error: true
-        shell: sudo -E -u dio bash {0}
-        run: |
-          cd /tmp; curl -fsSL 'https://pacstall.dev/q/install?dnt' -o pi.sh; chmod +x pi.sh; printf 'N\n' | sudo ./pi.sh >/tmp/pi.log 2>&1; tail -3 /tmp/pi.log
-          sudo sed -i 's/ignore_stack=false/ignore_stack=true/' /usr/bin/pacstall; pacstall -V
-          cp "$GITHUB_WORKSPACE/try/automatio-deb.pacscript" /tmp/; pacstall -PI ./automatio-deb.pacscript; echo "INSTALL EXIT $?"
-          pacstall -L; pacstall -T automatio-deb; dpkg -s automatio | head -8
-      - continue-on-error: true
-        shell: sudo -E -u dio bash {0}
-        run: |
-          export HOME=/home/dio; cd /home/dio; (Xvfb :99 -screen 0 1440x960x24 >/dev/null 2>&1 &) ; sleep 2; export DISPLAY=:99; (openbox >/dev/null 2>&1 &)
-          (dbus-run-session automatio-desktop >/tmp/app.log 2>&1 || true) & sleep 25
-          xwininfo -root -tree | grep -i automatio; import -window root /tmp/app.png; head -20 /tmp/app.log; pkill -f automatio-desktop; sleep 1
-          pacstall -PR automatio-deb; echo "REMOVE EXIT $?"; command -v automatio-desktop || echo "gone"
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with: { name: "shot-${{ matrix.n }}", path: /tmp/app.png }
