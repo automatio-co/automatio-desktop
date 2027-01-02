@@ -1,0 +1,11 @@
+pkgname="automatio-deb"
+gives="automatio"
+pkgver="1.0.1"
+pkgdesc="AI agent for automation, coding and research in a window of its own, needs an account"
+url="https://automatio.ai"
+arch=("amd64" "arm64")
+source_amd64=("https://github.com/automatio-co/automatio-desktop/releases/download/v${pkgver}/Automatio-${pkgver}-linux-x64.deb")
+sha256sums_amd64=("9b728944c7175a3c7f74ced8f6bcf04c449ed5c4854e25b055783d4a2d62ac9c")
+source_arm64=("https://github.com/automatio-co/automatio-desktop/releases/download/v${pkgver}/Automatio-${pkgver}-linux-arm64.deb")
+sha256sums_arm64=("61679afa2d2223cc484e331de534595639a990c6a4fa8eb067792895e3d179fd")
+maintainer=("Automatio <support@automatio.ai>")
